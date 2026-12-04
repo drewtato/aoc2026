@@ -6,6 +6,10 @@ param(
     [switch] $Redownload
 )
 
+$ErrorActionPreference = 'Stop'
+
+$start = Get-Date
+
 $Day | ForEach-Object {
     $d = $_
     $regex = "<pre>\s*<code>([^<]+)</code>\s*</pre>"
@@ -24,12 +28,14 @@ $Day | ForEach-Object {
             throw "Could not download page. Status: $($req.StatusCode)"
         }
 
-        Set-Content -Path "$inputfolder/prompt.html" -Value $req.Content -NoNewLine
+        $prompt = $req.Content
+
+        Set-Content -Path "$inputfolder/prompt.html" -Value $prompt -NoNewLine
 
         $i = 0
-        $req.Content | Select-String -Pattern $regex -AllMatches | Select-Object -First 20 | ForEach-Object {
+        $prompt | Select-String -Pattern $regex -AllMatches | ForEach-Object { $_.Matches } | Select-Object -First 20 | ForEach-Object {
             $i++
-            $block = $_.Matches.Groups[1].Value
+            $block = $_.Groups[1].Value
             Set-Content -Path ("$inputfolder/i{0:d2}.txt" -f $i) -Value $block -NoNewLine
         }
 
@@ -64,10 +70,16 @@ $Day | ForEach-Object {
         $inputfile = "$inputfolder/i{0:d2}.txt" -f $t
         if (Test-Path $inputfile) {
             $ans = Get-Content $inputfile | . "./$filename" -Test $t
+            $bg = $host.UI.RawUI.ForegroundColor
+            $host.UI.RawUI.ForegroundColor = 'Magenta'
             Write-Output $ans
+            $host.UI.RawUI.ForegroundColor = $bg
         } else {
             Write-Host "Input file '$inputfile' does not exist, creating it."
             Create-Item $inputfile
         }
     }
 }
+
+$elapsed = ((Get-Date) - $start)
+Write-Host -ForegroundColor Cyan ("Done! ({0:hh}:{0:mm}:{0:ss}.{1:d3})" -f $elapsed, $elapsed.Milliseconds)

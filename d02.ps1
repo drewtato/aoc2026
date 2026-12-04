@@ -36,4 +36,4 @@ $priority[$waypoints[0]] = $n
 
 $ans2 = $i.ToCharArray() | Sort-Object -Property { $priority[$_] } -Descending | calculate
 
-$ans1, $ans2
+return $ans1, $ans2
