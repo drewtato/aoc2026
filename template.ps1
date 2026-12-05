@@ -1,4 +1,4 @@
-using namespace System.Collections
+using namespace System.Collections.Generic
 
 param(
     [int] $Test = 0
